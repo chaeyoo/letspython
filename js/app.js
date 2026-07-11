@@ -107,6 +107,10 @@
       <div class="code-head"><span>python</span></div>
       <pre>${escapeHtml(code)}</pre>
     `;
+    // 읽기 전용 코드 블록에만 구문 강조 적용 (편집·타이핑 영역은 절대 건드리지 않음)
+    if (window.PyHighlight) {
+      window.PyHighlight.highlightElement(block.querySelector("pre"));
+    }
     if (runnable !== false) window.PyRunner.attachRunUI(block, code);
     return block;
   }
@@ -214,7 +218,7 @@ print("Hello, Python!")</textarea>
       runBtn.textContent = "실행 중...";
       outEl.style.display = "";
       outEl.classList.remove("error");
-      outEl.textContent = "파이썬을 준비하고 있어요...";
+      outEl.innerHTML = window.PyRunner.loadingIndicatorHTML();
       const res = await window.PyRunner.run(ta.value);
       outEl.textContent = res.output;
       outEl.classList.toggle("error", !res.ok);
@@ -237,6 +241,42 @@ print("Hello, Python!")</textarea>
     });
   }
 
+  /* ---------- 다크 모드 ---------- */
+  const THEME_KEY = "letspython.theme";
+
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    const btn = document.querySelector("[data-theme-toggle]");
+    if (btn) {
+      const dark = theme === "dark";
+      btn.textContent = dark ? "☀️" : "🌙";
+      const label = dark ? "라이트 모드 전환" : "다크 모드 전환";
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+    }
+  }
+
+  function initTheme() {
+    // 첫 페인트 전 인라인 스크립트가 이미 data-theme를 설정함 → 여기선 아이콘 동기화 + 토글 연결
+    applyTheme(currentTheme());
+    const btn = document.querySelector("[data-theme-toggle]");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        const next = currentTheme() === "dark" ? "light" : "dark";
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (e) {
+          /* 저장 불가여도 세션 내 전환은 동작 */
+        }
+        applyTheme(next);
+      });
+    }
+  }
+
   /* ---------- 라우터 ---------- */
   function route() {
     const hash = location.hash || "#/";
@@ -256,6 +296,7 @@ print("Hello, Python!")</textarea>
     window.scrollTo(0, 0);
   }
 
+  initTheme();
   window.addEventListener("hashchange", route);
   route();
 })();

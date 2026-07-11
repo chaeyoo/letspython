@@ -6,6 +6,12 @@
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
+  /** 읽기 전용 <pre> 코드 블록에 구문 강조 적용 (있을 때만) */
+  function highlightPres(root) {
+    if (!window.PyHighlight || !root) return;
+    root.querySelectorAll("pre").forEach((pre) => window.PyHighlight.highlightElement(pre));
+  }
+
   /** 문제 텍스트에서 ```코드``` 블록을 <pre>로 변환, `인라인 코드`는 <code>로 */
   function renderQText(text) {
     const parts = text.split(/```/);
@@ -44,6 +50,7 @@
       const qEl = document.createElement("div");
       qEl.className = "quiz-item";
       qEl.innerHTML = `<div class="quiz-q"><span class="q-num">Q${qi + 1}</span>${renderQText(item.q)}</div>`;
+      highlightPres(qEl);
 
       // 보기 순서 섞기 (정답 인덱스 추적)
       const order = item.options.map((_, i) => i);
@@ -57,6 +64,7 @@
         const btn = document.createElement("button");
         btn.className = "quiz-option";
         btn.innerHTML = renderQText(item.options[optIdx]);
+        highlightPres(btn);
         btn.addEventListener("click", () => {
           buttons.forEach((b) => (b.disabled = true));
           const isCorrect = optIdx === item.answer;
@@ -71,6 +79,7 @@
           const ex = document.createElement("div");
           ex.className = "quiz-explain";
           ex.innerHTML = `<b>${isCorrect ? "정답! 🎯" : "아쉬워요 😅"}</b> ${renderQText(item.explain)}`;
+          highlightPres(ex);
           qEl.appendChild(ex);
 
           answered++;

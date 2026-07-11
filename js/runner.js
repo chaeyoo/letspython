@@ -5,6 +5,28 @@
 (function () {
   const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
   let pyodidePromise = null;
+  let ready = false; // Pyodide 로딩(최초 WASM 다운로드)이 끝났는지
+
+  /** Pyodide가 이미 준비됐는지 여부 — UI가 로딩 안내를 보여줄지 결정할 때 사용 */
+  function isReady() {
+    return ready;
+  }
+
+  /**
+   * 로딩 상태 표시 HTML을 돌려준다.
+   * Pyodide가 아직 준비되지 않았으면 스피너 + 최초 다운로드 안내를,
+   * 준비됐으면 간단한 "실행 중" 표시를 보여준다.
+   */
+  function loadingIndicatorHTML() {
+    if (ready) {
+      return '<div class="py-loading"><span class="py-spinner"></span><span class="py-loading-text">코드를 실행하는 중…</span></div>';
+    }
+    return (
+      '<div class="py-loading"><span class="py-spinner"></span>' +
+      '<span class="py-loading-text">파이썬 실행 환경을 준비하는 중…' +
+      "<small>최초 1회만, 수십 MB를 내려받아요. 잠시만 기다려 주세요.</small></span></div>"
+    );
+  }
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -26,6 +48,7 @@
             throw new Error("이 환경에서는 input()을 사용할 수 없어요. 변수에 값을 직접 넣어보세요!");
           },
         });
+        ready = true;
         return py;
       })();
     }
@@ -75,7 +98,7 @@
         codeBlockEl.appendChild(outEl);
       }
       outEl.classList.remove("error");
-      outEl.innerHTML = '<span class="out-label">파이썬을 준비하고 있어요... (처음 한 번만 시간이 걸려요)</span>';
+      outEl.innerHTML = loadingIndicatorHTML();
       const res = await run(code);
       outEl.textContent = res.output;
       if (!res.ok) outEl.classList.add("error");
@@ -88,5 +111,5 @@
     });
   }
 
-  window.PyRunner = { run, attachRunUI, ensurePyodide };
+  window.PyRunner = { run, attachRunUI, ensurePyodide, isReady, loadingIndicatorHTML };
 })();

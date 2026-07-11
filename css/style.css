@@ -14,9 +14,55 @@
   --red-soft: #fdecec;
   --code-bg: #1e2430;
   --code-text: #e6edf3;
+  --code-head-bg: #171c26;
+  --code-border: #2c3444;
+  --code-head-text: #8b96a8;
+  --output-bg: #0e1219;
+  --yellow-soft: #fff8e1;
+  --topbar-bg: rgba(255, 255, 255, 0.92);
   --radius: 12px;
   --shadow: 0 1px 3px rgba(20, 30, 50, 0.06), 0 8px 24px rgba(20, 30, 50, 0.05);
   --mono: "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, "D2Coding", monospace;
+
+  /* 구문 강조 토큰 색 (어두운 코드 배경 기준) */
+  --tok-kw: #c678dd;
+  --tok-str: #98c379;
+  --tok-num: #d19a66;
+  --tok-com: #7f848e;
+  --tok-builtin: #56b6c2;
+  --tok-def: #61afef;
+  --tok-decorator: #e5c07b;
+  --tok-op: #abb2bf;
+}
+
+/* ---------- 다크 테마 ---------- */
+[data-theme="dark"] {
+  --bg: #0f141b;
+  --surface: #171d27;
+  --border: #29323f;
+  --text: #e6edf3;
+  --text-dim: #9aa7b8;
+  --accent: #5a9fd4;
+  --accent-strong: #86bde8;
+  --accent-soft: #16283a;
+  --yellow: #ffd43b;
+  --green: #4ecb8d;
+  --green-soft: #14291f;
+  --red: #f08a86;
+  --red-soft: #2e1a1a;
+  --yellow-soft: #2a2413;
+  --topbar-bg: rgba(15, 20, 27, 0.9);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  /* 구문 강조 토큰 색 (다크 테마용, 살짝 더 밝게) */
+  --tok-kw: #d19be6;
+  --tok-str: #a5d6a7;
+  --tok-num: #e0a878;
+  --tok-com: #8b94a3;
+  --tok-builtin: #6ad0e0;
+  --tok-def: #7cbef0;
+  --tok-decorator: #edcb8a;
+  --tok-op: #b9c0cc;
 }
 
 * { box-sizing: border-box; }
@@ -45,7 +91,7 @@ a:hover { text-decoration: underline; }
   align-items: center;
   justify-content: space-between;
   padding: 0.7rem 1.4rem;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--topbar-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
@@ -63,7 +109,24 @@ a:hover { text-decoration: underline; }
   -webkit-text-fill-color: transparent;
 }
 
-.topbar nav { display: flex; gap: 1rem; }
+.topbar nav { display: flex; gap: 1rem; align-items: center; }
+.theme-toggle {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.theme-toggle:hover { border-color: var(--accent); background: var(--accent-soft); }
 .topbar nav a {
   color: var(--text-dim);
   font-weight: 600;
@@ -275,7 +338,7 @@ a:hover { text-decoration: underline; }
 }
 .callout.deep {
   border-left-color: var(--yellow);
-  background: #fff8e1;
+  background: var(--yellow-soft);
 }
 .callout .callout-title {
   font-weight: 800;
@@ -288,16 +351,16 @@ a:hover { text-decoration: underline; }
   margin: 1rem 0;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid #2c3444;
+  border: 1px solid var(--code-border);
 }
 .code-block .code-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #171c26;
+  background: var(--code-head-bg);
   padding: 0.4rem 0.8rem;
   font-size: 0.78rem;
-  color: #8b96a8;
+  color: var(--code-head-text);
 }
 .code-block pre {
   margin: 0;
@@ -337,14 +400,14 @@ a:hover { text-decoration: underline; }
 .btn.green:hover { background: #268a5e; }
 
 .run-output {
-  background: #0e1219;
+  background: var(--output-bg);
   color: #9fe8b8;
   font-family: var(--mono);
   font-size: 0.85rem;
   padding: 0.8rem 1rem;
   white-space: pre-wrap;
   word-break: break-all;
-  border-top: 1px solid #2c3444;
+  border-top: 1px solid var(--code-border);
   min-height: 1.5rem;
 }
 .run-output.error { color: #ff9b9b; }
@@ -561,6 +624,40 @@ a:hover { text-decoration: underline; }
 .lesson-nav a.next { text-align: right; }
 
 .empty-slot { flex: 1; }
+
+/* ---------- 구문 강조 토큰 ---------- */
+.tok-kw { color: var(--tok-kw); }
+.tok-str { color: var(--tok-str); }
+.tok-num { color: var(--tok-num); }
+.tok-com { color: var(--tok-com); font-style: italic; }
+.tok-builtin { color: var(--tok-builtin); }
+.tok-def { color: var(--tok-def); }
+.tok-decorator { color: var(--tok-decorator); }
+.tok-op { color: var(--tok-op); }
+
+/* ---------- Pyodide 로딩 표시 ---------- */
+.py-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #cfd8e3;
+}
+.py-spinner {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: py-spin 0.7s linear infinite;
+}
+.py-loading .py-loading-text { line-height: 1.4; }
+.py-loading .py-loading-text small {
+  display: block;
+  color: #8b96a8;
+  font-size: 0.78em;
+}
+@keyframes py-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 600px) {
   .hero h1 { font-size: 1.7rem; }
